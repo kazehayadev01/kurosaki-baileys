@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://cdn-ichigo.web.id/2KB2HPKtsi.jpg" alt="kurosaki-baileys banner" width="100%" />
+<img src="https://u.pone.rs/urucmonq.jpg" alt="kurosaki-baileys banner" width="100%" />
 
 ### Modded Baileys — Interactive Messages, AI Rich Responses, Albums & More
 
