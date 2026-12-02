@@ -1,8 +1,8 @@
 {
   "name": "kurosaki-baileys",
   "type": "module",
-  "version": "1.0.1",
-  "description": "Modded Baileys v7 with interactive message, album, newsletter, and VoIP support",
+  "version": "1.0.2",
+  "description": "Modded Baileys v7 with interactive message, album, newsletter, VoIP, RoseDB auth, multi-session and security guard support",
   "license": "MIT",
   "author": "Kaze (https://github.com/kazehayadev01)",
   "repository": {
@@ -34,7 +34,10 @@
     "automation",
     "interactive-messages",
     "voip",
-    "voice-call"
+    "voice-call",
+    "rosedb",
+    "multi-session",
+    "stealth-guard"
   ],
   "dependencies": {
     "@adiwajshing/keyed-db": "^0.2.4",
@@ -49,13 +52,14 @@
     "p-queue": "^9.3.3",
     "pino": "^10.3.1",
     "protobufjs": "^7.6.5",
+    "rosedb": "^1.0.4",
     "whatsapp-rust-bridge": "^0.5.5",
     "ws": "^8.21.3"
   },
   "optionalDependencies": {
+    "@zapo-js/native": "^0.1.0",
     "better-sqlite3": "^11.0.0",
-    "sql.js": "^1.11.0",
-    "@zapo-js/native": "^0.1.0"
+    "sql.js": "^1.11.0"
   },
   "devDependencies": {
     "@types/node": "^20.9.0",

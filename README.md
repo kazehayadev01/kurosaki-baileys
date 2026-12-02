@@ -2,80 +2,102 @@
 
 <img src="https://u.pone.rs/urucmonq.jpg" alt="kurosaki-baileys banner" width="100%" />
 
-### Modded Baileys — Interactive Messages, AI Rich Responses, Albums & More
+# ⚡ kurosaki-baileys
+
+**Modded Baileys v7 — interactive messages, AI rich responses, albums, VoIP & more**
 
 [![npm version](https://img.shields.io/npm/v/kurosaki-baileys?color=CB3837&logo=npm&logoColor=white&style=for-the-badge)](https://www.npmjs.com/package/kurosaki-baileys)
 [![npm downloads](https://img.shields.io/npm/dm/kurosaki-baileys?color=CB3837&logo=npm&logoColor=white&style=for-the-badge)](https://www.npmjs.com/package/kurosaki-baileys)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20.0.0-339933?logo=node.js&logoColor=white&style=for-the-badge)](https://nodejs.org)
-[![ESM](https://img.shields.io/badge/ESM-only-F7DF1E?logo=javascript&logoColor=black&style=for-the-badge)](#)
+[![ESM](https://img.shields.io/badge/ESM-only-F7DF1E?logo=javascript&logoColor=black&style=for-the-badge)](#-requirements)
 
----
-
-**A modded build of [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys)**
-with native support for interactive messages, album messages, unified rich responses, newsletter helpers, status mentions, and additional business/community utilities.
-
-This repository is a **distribution/build repo** for `kurosaki-baileys`.
-It ships compiled runtime files in `lib/` and protobuf artifacts in `WAProto/`, and is intended to be consumed directly from npm or as a vendored dependency inside the **Cloud-MD** ecosystem.
+[**Features**](#-features) ·
+[**Install**](#-installation) ·
+[**Quick Start**](#️-quick-start) ·
+[**API**](#-socket-api-reference) ·
+[**Changelog**](CHANGELOG.md) ·
+[**Credits**](#-credits)
 
 </div>
 
 ---
 
-## 🆕 Changelog / Updates
+A modded build of [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys) with native support for interactive messages, album messages, unified rich responses, newsletter helpers, status mentions, VoIP, encrypted auth storage and extra business/community utilities.
 
-**v1.0.0** — Initial release. WAProto is built from WhatsApp Web `2.3000.1056643362`, the default fallback WhatsApp Web version matches that build, and `fetchLatestBaileysVersion` now prefers the bundled version when the upstream one is older (stale versions cause 405 / pairing failures).
+This is a **distribution/build repo**: it ships the compiled runtime in `lib/` and protobuf artifacts in `WAProto/`, and is meant to be used from npm or vendored inside the **Cloud-MD** ecosystem.
 
 ---
 
-## Table of Contents
+## 🆕 What's New
 
-- [kurosaki-baileys](#)
-  - [Modded Baileys v7 — Interactive Messages, AI Rich Responses, Albums & More](#modded-baileys-v7--interactive-messages-ai-rich-responses-albums--more)
-  - [Table of Contents](#table-of-contents)
-  - [✨ Features](#-features)
-  - [✅ Requirements](#-requirements)
-  - [🗂️ What’s Inside This Repo](#-whats-inside-this-repo)
-  - [📦 Installation](#-installation)
-    - [From NPM](#from-npm)
-    - [Using Alias (Recommended for Cloud-MD Bots)](#using-alias-recommended-for-cloud-md-bots)
-  - [🛠️ Quick Start](#️-quick-start)
-    - [1. Project Setup](#1-project-setup)
-    - [2. Install Dependencies](#2-install-dependencies)
-    - [3. Create `index.js`](#3-create-indexjs)
-    - [4. Run](#4-run)
-    - [5. Pairing Code Example](#5-pairing-code-example)
-    - [8. Private Relay (Device Targeting)](#8-private-relay-device-targeting)
-  - [🏗️ Architecture](#️-architecture)
-    - [Socket Layer Chain](#socket-layer-chain)
-    - [Key Modules](#key-modules)
-    - [Build Repo Layout](#build-repo-layout)
-    - [Connection Flow](#connection-flow)
-  - [📡 Socket API Reference](#-socket-api-reference)
-    - [Connection \& Authentication](#connection--authentication)
-    - [VoIP (Voice Calls)](#voip-voice-calls)
-    - [Message Sending](#message-sending)
-    - [Interactive Messages](#interactive-messages)
-    - [Album Messages](#album-messages)
-    - [AI Rich Response Messages](#ai-rich-response-messages)
-    - [Code Block V2 (Unified Response)](#code-block-v2-unified-response)
-    - [Other Message Types](#other-message-types)
-    - [More Message Types](#more-message-types)
-    - [Step Planner (sendMetaStep)](#step-planner-sendmetastep)
-    - [Channel Status (sendNewsletterStatus)](#channel-status-sendnewsletterstatus)
-    - [Newsletter Methods](#newsletter-methods)
-    - [Group Methods](#group-methods)
-    - [Community Methods](#community-methods)
-    - [Business Methods](#business-methods)
-    - [Chat \& Profile Methods](#chat--profile-methods)
-    - [Privacy Settings](#privacy-settings)
-  - [📡 Event Reference](#-event-reference)
-  - [🔧 Utility Exports](#-utility-exports)
-  - [🏗️ Building This Package](#️-building-this-package)
-    - [Running Tests](#running-tests)
-  - [🔀 Differences from Official Baileys](#-differences-from-official-baileys)
-  - [🤝 Contributing](#-contributing)
-  - [📄 License](#-license)
+| Version | Highlights |
+| ------- | ---------- |
+| **1.0.2** | RoseDB encrypted auth, multi-session manager, security guards, Stealth Guard, `makeHelper`, `BaileysCaller`, `USyncUsernameProtocol` → [details](#-rosedb-multi-session--security) |
+| **1.0.0** | Initial release. WAProto from WhatsApp Web `2.3000.1056643362`; bundled WA version is preferred over a stale upstream one (fixes 405 / pairing failures) |
+
+Full history in [CHANGELOG.md](CHANGELOG.md).
+
+---
+
+## 📑 Table of Contents
+
+- [✨ Features](#-features)
+- [✅ Requirements](#-requirements)
+- [📁 What’s Inside This Repo](#-whats-inside-this-repo)
+- [📦 Installation](#-installation)
+  - [From NPM](#from-npm)
+  - [Using Alias (Recommended for Cloud-MD Bots)](#using-alias-recommended-for-cloud-md-bots)
+- [🛠️ Quick Start](#️-quick-start)
+  - [1. Project Setup](#1-project-setup)
+  - [2. Install Dependencies](#2-install-dependencies)
+  - [3. Create `index.js`](#3-create-indexjs)
+  - [4. Run](#4-run)
+  - [5. Pairing Code Example](#5-pairing-code-example)
+  - [6. Sending a Targeted ("Whisper") Group Message](#6-sending-a-targeted-whisper-group-message)
+  - [6.1 Per-Recipient Content Overrides](#61-per-recipient-content-overrides)
+  - [7. Filtering Recipient Devices](#7-filtering-recipient-devices)
+  - [8. Private Relay (Device Targeting)](#8-private-relay-device-targeting)
+  - [9. MCP Server (opt-in)](#9-mcp-server-opt-in)
+- [🔐 RoseDB, Multi-Session \& Security](#-rosedb-multi-session--security)
+  - [RoseDB Auth State](#rosedb-auth-state)
+  - [Multi-Session Manager](#multi-session-manager)
+  - [Security Guards](#security-guards)
+  - [Stealth Guard](#stealth-guard)
+  - [Helper \& Caller](#helper--caller)
+- [🏗️ Architecture](#️-architecture)
+  - [Socket Layer Chain](#socket-layer-chain)
+  - [Key Modules](#key-modules)
+  - [Build Repo Layout](#build-repo-layout)
+  - [Connection Flow](#connection-flow)
+- [📡 Socket API Reference](#-socket-api-reference)
+  - [Connection \& Authentication](#connection--authentication)
+  - [VoIP (Voice Calls)](#voip-voice-calls)
+  - [Menjaga Session Tetap Ringan](#menjaga-session-tetap-ringan)
+  - [Message Sending](#message-sending)
+  - [Interactive Messages](#interactive-messages)
+  - [Album Messages](#album-messages)
+  - [AI Rich Response Messages](#ai-rich-response-messages)
+  - [Code Block V2 (Unified Response)](#code-block-v2-unified-response)
+  - [Link Message (Inline Embeds)](#link-message-inline-embeds)
+  - [Other Message Types](#other-message-types)
+  - [Step Planner (sendMetaStep)](#step-planner-sendmetastep)
+  - [Channel Status (sendNewsletterStatus)](#channel-status-sendnewsletterstatus)
+  - [More Message Types](#more-message-types)
+  - [Newsletter Methods](#newsletter-methods)
+  - [Group Methods](#group-methods)
+  - [Community Methods](#community-methods)
+  - [Business Methods](#business-methods)
+  - [Chat \& Profile Methods](#chat--profile-methods)
+  - [Privacy Settings](#privacy-settings)
+- [📡 Event Reference](#-event-reference)
+- [🔧 Utility Exports](#-utility-exports)
+- [🏗️ Building This Package](#️-building-this-package)
+  - [Running Tests](#running-tests)
+- [🔀 Differences from Official Baileys](#-differences-from-official-baileys)
+- [🤝 Contributing](#-contributing)
+- [🙏 Credits](#-credits)
+- [📄 License](#-license)
 
 ---
 
@@ -101,6 +123,11 @@ It ships compiled runtime files in `lib/` and protobuf artifacts in `WAProto/`, 
 | **Private Relay**           | `sendPrivateRelay()` sends a raw message to selected devices only                      | ✅     |
 | **Image Poll / Location Buttons** | `photoPoll` and `buttonLocation` content in `sendMessage()`                      | ✅     |
 | **In-Memory Store**         | `makeInMemoryStore()` for chats, contacts, messages, labels                             | ✅     |
+| **RoseDB Auth State**       | Encrypted auth storage with backup, key rotation, pruning and integrity checks         | ✅     |
+| **Multi-Session Manager**   | `createMultiSessionManager()` runs many sessions from one RoseDB store                 | ✅     |
+| **Security Guards**         | Reconnect/pairing limits, message validation, memory quota, panic recovery             | ✅     |
+| **Stealth Guard**           | Per-chat detection of undecryptable-message bursts                                     | ✅     |
+| **Caller / Helper**         | `createSocketCaller()` voice calls and `makeHelper()` extra send helpers               | ✅     |
 | **Build Output Ready**      | Published runtime in `lib/` and protobuf artifacts in `WAProto/`                       | ✅     |
 | **TypeScript Declarations** | Included `.d.ts` files for exported APIs and socket methods                            | ✅     |
 
@@ -113,6 +140,7 @@ It ships compiled runtime files in `lib/` and protobuf artifacts in `WAProto/`, 
 - A persistent auth store implementation for production use
 - Optional helpers depending on your use case:
   - `pino` for logging
+  - `rosedb` for `useRoseDBAuthState` / multi-session (included in `dependencies`)
   - `qrcode-terminal` if you want to render QR codes in the terminal yourself
   - `sharp`, `jimp`, `audio-decode`, `link-preview-js` for optional media/rich utilities
 
@@ -125,14 +153,14 @@ It ships compiled runtime files in `lib/` and protobuf artifacts in `WAProto/`, 
 
 This package is not the TypeScript source workspace. It contains the compiled distributable files you actually publish/use.
 
-| Path                  | Purpose                                                |
-| --------------------- | ------------------------------------------------------ |
-| `lib/`                | Main compiled runtime, types, socket layers, utilities |
-| `WAProto/`            | Generated protobuf runtime and typings                 |
-| `package.json`        | Published package metadata, dependencies, build script |
-| `tsconfig.json`       | TypeScript config used for authoring/build pipeline    |
-| `tsconfig.build.json` | Build-specific TS emit config targeting `lib/`         |
-| `proto-extract/`      | Protobuf-related extraction/build assets               |
+| Path                | Purpose                                                |
+| ------------------- | ------------------------------------------------------ |
+| `lib/`              | Main compiled runtime, types, socket layers, utilities |
+| `lib/assets/wasm/`  | WASM + loader files shared by `VoIP/` and `Utils/caller/` |
+| `WAProto/`          | Generated protobuf runtime and typings                 |
+| `test/`             | Node built-in test runner smoke tests                  |
+| `package.json`      | Package metadata, dependencies, build script           |
+| `CHANGELOG.md`      | Release history                                        |
 
 If you are documenting or integrating this project, treat `lib/index.js` and `lib/index.d.ts` as the primary public surface.
 
@@ -417,6 +445,124 @@ await mcp.serveHttp({ token: process.env.MCP_TOKEN, port: 3333 }) // 127.0.0.1, 
 ```
 
 Tools: `whatsapp_status`, `whatsapp_check_numbers`, `whatsapp_list_groups`, `whatsapp_group_info`, `whatsapp_profile_picture`, `whatsapp_recent_messages`, `whatsapp_send_text` (needs `allowSend: true`). `serveStdio()` is for a separate process only.
+
+## 🔐 RoseDB, Multi-Session & Security
+
+New in **v1.0.2** (ported from `@blckrose/baileys`). Everything below is exported from the package root.
+
+| Module | Exports | Purpose |
+| ------ | ------- | ------- |
+| **RoseDB auth** | `useRoseDBAuthState` | Encrypted auth state stored in [RoseDB](https://www.npmjs.com/package/rosedb), with backup, key rotation, pruning and integrity checks |
+| **Multi-session** | `createRoseDBStore`, `createMultiSessionManager` | Run many WhatsApp sessions from one store, with auto-reconnect |
+| **Security guards** | `ConnectionSecurityGuard`, `MessageSecurityGuard`, `ResourceQuotaGuard` | Reconnect/pairing throttling, message validation, memory quotas |
+| **Safety helpers** | `redactCredentials`, `formatSafeError`, `withPanicRecovery`, `runSecurityDiagnostics` | Log-safe errors and crash recovery |
+| **Stealth Guard** | `attachStealthGuard`, `createSocketStealth`, `stealthInspect`, `setStealthMode` | Detects bursts of undecryptable messages per chat |
+| **Helper** | `makeHelper`, `A2UI`, `sendA2UIWidget`, `StickerPack` | Extra send helpers attached to a socket |
+| **Caller** | `BaileysCaller`, `createSocketCaller` | Voice calls on an existing socket (shares the WASM assets with `VoIP/`) |
+
+> [!NOTE]
+> RoseDB features need the `rosedb` package. It is already listed in `dependencies`.
+
+### RoseDB Auth State
+
+```js
+import makeWASocket, { useRoseDBAuthState } from 'kurosaki-baileys'
+
+const { state, saveCreds, security, stats } = await useRoseDBAuthState({
+  sessionId: 'main',
+  dbPath: './auth/main.rose',
+  encryptionKey: process.env.AUTH_KEY // string or Buffer
+})
+
+const sock = makeWASocket({ auth: state })
+sock.ev.on('creds.update', saveCreds)
+
+console.log(await stats())               // { totalKeys, preKeys, sessions, ... }
+await security.createEncryptedBackup('./auth/main.backup')
+await security.verifyIntegrity()
+```
+
+| Option | Description |
+| ------ | ----------- |
+| `sessionId` | **Required.** Unique name for this session |
+| `encryptionKey` | **Required.** Key used to encrypt stored credentials |
+| `dbPath` / `db` | Database file path, or an existing RoseDB instance |
+| `backupIntervalMs`, `backupDir` | Automatic encrypted backups |
+| `autoPrune`, `maxPreKeys` | Keep the pre-key count under control |
+| `autoCompact`, `compactThresholdBytes` | Compact the database when it grows |
+| `lockFilePath` | Prevents two processes from opening the same session |
+
+The returned `security` object has `createEncryptedBackup`, `restoreEncryptedBackup`, `rotateEncryptionKey`, `verifyIntegrity`, `verifyFingerprint`, `prune`, `compact`, `checkpoint`, `stats`, `clearSession`, `close` and `getLockStatus`.
+
+### Multi-Session Manager
+
+```js
+import { createRoseDBStore, createMultiSessionManager } from 'kurosaki-baileys'
+
+const store = await createRoseDBStore({
+  dbPath: './auth/all.rose',
+  defaultEncryptionKey: process.env.AUTH_KEY
+})
+
+const manager = createMultiSessionManager({ store, maxSessions: 5, autoReconnect: true })
+
+const client = await manager.spawn('bot-1', {
+  onConnectionUpdate: (update, c) => console.log(c.sessionId, update.connection)
+})
+
+manager.list()                 // ['bot-1']
+await manager.logout('bot-1')  // log out and wipe credentials
+await manager.destroyAll()     // disconnect everything
+```
+
+### Security Guards
+
+```js
+import {
+  ConnectionSecurityGuard, MessageSecurityGuard, ResourceQuotaGuard,
+  formatSafeError, withPanicRecovery
+} from 'kurosaki-baileys'
+
+const conn = new ConnectionSecurityGuard()
+const { allowed, delayMs } = conn.nextReconnectDelay()   // exponential backoff with limits
+conn.canRequestPairing('628123456789')                    // pairing rate limit
+
+const msgs = new MessageSecurityGuard({ maxMessageBytes: 5_000_000 })
+msgs.guardEvent('messages.upsert', { eventId: msg.key.id, message: msg })
+
+new ResourceQuotaGuard({ maxRssBytes: 1.5e9 }).checkQuota()
+
+await withPanicRecovery(() => riskyTask(), (err) => console.error(formatSafeError(err)))
+```
+
+### Stealth Guard
+
+```js
+import { attachStealthGuard, createSocketStealth, MODE_ON } from 'kurosaki-baileys'
+
+attachStealthGuard(sock)                 // start watching this socket
+
+const stealth = createSocketStealth(sock)
+stealth.setMode('1203630xxxx@g.us', MODE_ON)
+```
+
+### Helper & Caller
+
+```js
+import { makeHelper, createSocketCaller } from 'kurosaki-baileys'
+
+makeHelper(sock)                         // attaches extra send helpers to `sock`
+
+const caller = createSocketCaller(sock)
+await caller.init()
+const call = await caller.call('628123456789')
+await call.waitForEnd()
+```
+
+> [!WARNING]
+> `makeHelper(sock)` replaces several socket methods with its own versions (`sendMessage`, `sendButtons`, `sendList`, `sendAlbum`, `sendAIRich`, `sendStatusMentions`, ...). kurosaki already ships native versions of these, so only call `makeHelper` if you want the blckrose behaviour.
+
+---
 
 ## 🏗️ Architecture
 
@@ -1808,6 +1954,17 @@ import {
   BufferJSON,
   fetchLatestBaileysVersion,
 
+  // RoseDB / security / helpers (v1.0.2)
+  useRoseDBAuthState,
+  createRoseDBStore,
+  createMultiSessionManager,
+  ConnectionSecurityGuard,
+  MessageSecurityGuard,
+  ResourceQuotaGuard,
+  attachStealthGuard,
+  makeHelper,
+  createSocketCaller,
+
   // Code tokenization
   tokenizeCode,
   tokenizeCodeV2,
@@ -1941,6 +2098,9 @@ This runs the smoke tests in `test/` using Node's built-in test runner (`node --
 | LID support          | Basic               | Full LID↔PN mapping + session migration  |
 | Identity changes     | No handling         | Debounced session refresh                |
 | Message retry        | Basic               | `MessageRetryManager` with cache         |
+| Auth storage         | JSON files          | + encrypted RoseDB, SQLite, single-file  |
+| Multi-session        | Manual              | `createMultiSessionManager()`            |
+| Security guards      | Not available       | Connection / message / quota guards      |
 
 ---
 
@@ -1957,7 +2117,7 @@ This runs the smoke tests in `test/` using Node's built-in test runner (`node --
 
 ## 🙏 Credits
 
-`kurosaki-baileys` is built on top of [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys), the open-source WhatsApp Web API library. This package is a modded/rebranded distribution with additional features (interactive messages, VoIP, AI Rich responses, and more) layered on top of that core.
+`kurosaki-baileys` is built on top of [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys), the open-source WhatsApp Web API library. This package is a modded/rebranded distribution with additional features (interactive messages, VoIP, AI Rich responses, RoseDB auth, security guards, and more) layered on top of that core.
 
 ## 📄 License
 
@@ -1970,8 +2130,8 @@ MIT © [Kaze](https://github.com/kazehayadev01)
 
 <div align="center">
 
-**Made by Kaze**
+**Made with ♥ by Kaze**
 
-[⭐ Star this repo](https://github.com/kazehayadev01/kurosaki-baileys) · [🐛 Report Bug](https://github.com/kazehayadev01/kurosaki-baileys/issues)
+[⭐ Star this repo](https://github.com/kazehayadev01/kurosaki-baileys) · [🐛 Report a bug](https://github.com/kazehayadev01/kurosaki-baileys/issues) · [📜 Changelog](CHANGELOG.md)
 
 </div>
