@@ -2119,6 +2119,15 @@ This runs the smoke tests in `test/` using Node's built-in test runner (`node --
 
 `kurosaki-baileys` is built on top of [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys), the open-source WhatsApp Web API library. This package is a modded/rebranded distribution with additional features (interactive messages, VoIP, AI Rich responses, RoseDB auth, security guards, and more) layered on top of that core.
 
+### Ported from other projects
+
+| Project | Author | What was used |
+| ------- | ------ | ------------- |
+| [itsliaaa/baileys](https://github.com/itsliaaa/baileys) (`@itsliaaa/baileys` 0.5.x) | [Lia Wynn](https://github.com/itsliaaa) | AI sticker (`genai_sticker`), media host fix, newsletter upload params, WebSocket close detail |
+| [@blckrose/baileys](https://www.npmjs.com/package/@blckrose/baileys) | blckrose | RoseDB auth, multi-session, security guards, Stealth Guard, helper, caller |
+
+Big thanks to Lia Wynn for the original work. Both projects are MIT licensed; their copyright notices are kept in [LICENSE](LICENSE).
+
 ## 📄 License
 
 MIT © [Kaze](https://github.com/kazehayadev01)

@@ -1,10 +1,14 @@
 {
   "name": "kurosaki-baileys",
   "type": "module",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Modded Baileys v7 with interactive message, album, newsletter, VoIP, RoseDB auth, multi-session and security guard support",
   "license": "MIT",
   "author": "Kaze (https://github.com/kazehayadev01)",
+  "contributors": [
+    "Lia Wynn (https://github.com/itsliaaa) - fixes ported from @itsliaaa/baileys",
+    "Rajeh Taher / WhiskeySockets (https://github.com/WhiskeySockets/Baileys) - original Baileys"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kazehayadev01/kurosaki-baileys.git"

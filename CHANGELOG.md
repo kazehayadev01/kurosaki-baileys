@@ -16,8 +16,25 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · vers
 
 | Version | Highlights |
 | ------- | ---------- |
+| [1.0.3](#103) | Fixes ported from `@itsliaaa/baileys` 0.5.x (AI sticker, media host, newsletter upload, ws close detail) |
 | [1.0.2](#102) | RoseDB auth, multi-session, security guards, Stealth Guard, helper & caller |
 | [1.0.0](#100) | Initial release, WAProto `2.3000.1056643362` |
+
+---
+
+## [1.0.3]
+
+Selected fixes ported from [`@itsliaaa/baileys`](https://github.com/itsliaaa/baileys) 0.5.x (MIT, © Lia Wynn). Only changes that fit kurosaki's own code were ported; the Rust/WASM signal transport, the dependency refactor and the WAProto build were left out (kurosaki's WAProto `1056643362` is newer).
+
+### 🩹 Fixed
+- **AI sticker**: `stickerMessage` with `isAiSticker` now sends the `genai_sticker` media type.
+- **Media download**: a `url` on the placeholder host `a.whatsapp.net` is ignored and the valid `directPath` is used instead. `getUrlFromDirectPath(directPath, host)` accepts an optional host.
+- **Newsletter media upload**: adds `server_thumb_gen=1`, and `server_transcode=1` for `video`, `gif` and `ptv`.
+- **Connection errors**: "Connection Terminated" now includes the WebSocket close code and reason, e.g. `(ws close 1006)`.
+
+### ⏭️ Not ported
+- `Transport/` and `Addon/` (Rust/WASM signal, `@itsliaaa/starforge`): kurosaki keeps `libsignal`.
+- `use-sqlite-auth-state`, `companion-reg-client-utils`, `rich-message-utils`: kurosaki already has equivalents.
 
 ---
 
@@ -64,5 +81,6 @@ First release.
 ### 🩹 Kept
 - `LIDMigrationMapping` and `LIDMigrationMappingSyncPayload` are preserved (used by `process-message`) even though they no longer exist in the latest proto.
 
+[1.0.3]: https://github.com/kazehayadev01/kurosaki-baileys/releases/tag/v1.0.3
 [1.0.2]: https://github.com/kazehayadev01/kurosaki-baileys/releases/tag/v1.0.2
 [1.0.0]: https://github.com/kazehayadev01/kurosaki-baileys/releases/tag/v1.0.0
