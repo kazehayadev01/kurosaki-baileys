@@ -16,9 +16,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · vers
 
 | Version | Highlights |
 | ------- | ---------- |
+| [1.0.4](#104) | WAProto updated to WhatsApp `2.3000.1057193885` |
 | [1.0.3](#103) | Fixes ported from `@itsliaaa/baileys` 0.5.x (AI sticker, media host, newsletter upload, ws close detail) |
 | [1.0.2](#102) | RoseDB auth, multi-session, security guards, Stealth Guard, helper & caller |
 | [1.0.0](#100) | Initial release, WAProto `2.3000.1056643362` |
+
+---
+
+## [1.0.4]
+
+### 🔄 Changed
+- **WAProto** regenerated from WhatsApp `2.3000.1057193885` (`required` fields converted to `optional` for proto3).
 
 ---
 

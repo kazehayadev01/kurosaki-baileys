@@ -1,7 +1,7 @@
 {
   "name": "kurosaki-baileys",
   "type": "module",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Modded Baileys v7 with interactive message, album, newsletter, VoIP, RoseDB auth, multi-session and security guard support",
   "license": "MIT",
   "author": "Kaze (https://github.com/kazehayadev01)",
