@@ -72,3 +72,4 @@ export declare const TimeMs: {
     Week: number;
 };
 //# sourceMappingURL=index.d.ts.map
+export declare const DEFAULT_CACHE_MAX_KEYS = 20000;

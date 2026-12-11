@@ -31,5 +31,6 @@ export * from './session-security.js';
 export * from './use-rosedb-auth-state.js';
 export * from './multi-session.js';
 export * from './stealth-guard.js';
+export * from './html-app.js';
 export { BaileysCaller, createSocketCaller } from './caller.js';
 export { default as makeHelper, A2UI, sendA2UIWidget, StickerPack } from './helper.js';

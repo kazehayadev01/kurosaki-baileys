@@ -33,6 +33,7 @@ This is a **distribution/build repo**: it ships the compiled runtime in `lib/` a
 
 | Version | Highlights |
 | ------- | ---------- |
+| **1.0.7** | `readRichMessage`, bot signature verifier and Meta AI section builders ported from elaina-baileys; footer sections, embedded screens and HTML app helpers included |
 | **1.0.6** | New VoIP engine: playlist audio, video calls, screen share, group calls (`callGroup`, `joinGroupCall`), `acceptCall`; API stays backward compatible |
 | **1.0.5** | Channel/newsletter management, quiz polls, Q&A and invite messages |
 | **1.0.4** | WAProto updated to WhatsApp `2.3000.1057193885` |
@@ -774,12 +775,16 @@ Modul VoIP kini terintegrasi langsung di `kurosaki-baileys` menggunakan `VoipCli
 ```js
 import { VoipClient, CallState } from "kurosaki-baileys";
 
-// Lakukan ini SETELAH connection === "open"
-if (!global.voipClient) {
-  global.voipClient = new VoipClient();
-  await global.voipClient.connectWithSocket(sock);
-  console.log("VoIP engine aktif!");
-}
+// Cara termudah: tiap socket punya klien VoIP sendiri (sock.voip).
+// Setelah reconnect Baileys membuat socket BARU, jadi pakai sock.voip dari socket terbaru
+// dan tidak perlu mengikat ulang secara manual. Lakukan SETELAH connection === "open".
+const voip = sock.voip;
+await voip.connect();
+console.log("VoIP engine aktif!");
+
+// Cara manual (kalau perlu menyimpan klien global):
+// global.voipClient ??= new VoipClient();
+// await global.voipClient.connectWithSocket(sock); // ulangi dengan sock baru tiap reconnect
 ```
 
 **Melakukan Panggilan:**
@@ -787,7 +792,7 @@ if (!global.voipClient) {
 ```js
 try {
   // `to` boleh nomor (digit), JID @s.whatsapp.net, atau LID @lid
-  const call = await global.voipClient.call("6281234567890", {
+  const call = await voip.call("6281234567890", {
     durationMs: 60000,        // timeout dalam ms (default 120000)
     audio: "./voice.mp3",     // "silence" (default) | path file | URL | Buffer | "lavfi:<filter>"
     loop: false,              // ulang audio sampai panggilan selesai (butuh ffmpeg)
@@ -803,13 +808,13 @@ try {
   console.error("Gagal menelpon:", e);
 }
 
-global.voipClient.endCall();     // tutup panggilan aktif
-global.voipClient.mute(true);    // mute / unmute
+voip.endCall();     // tutup panggilan aktif
+voip.mute(true);    // mute / unmute
 ```
 
 Setelah panggilan selesai, `call()` bisa dipakai lagi tanpa `disconnect()`.
 Kalau socket ditutup (`connection === "close"`), VoIP otomatis dibersihkan (engine, worker, relay).
-Setelah reconnect, panggil lagi `await global.voipClient.connectWithSocket(newSock)`.
+Setelah reconnect, gunakan `sock.voip` dari socket baru, atau panggil lagi `connectWithSocket(newSock)`. Kalau klien lama masih terikat ke socket yang sudah tutup, `call()` sekarang memberi error yang jelas, tidak lagi diam-diam gagal.
 
 **Auto-reject panggilan masuk:**
 
@@ -2234,3 +2239,40 @@ MIT © [Kaze](https://github.com/kazehayadev01)
 [⭐ Star this repo](https://github.com/kazehayadev01/kurosaki-baileys) · [🐛 Report a bug](https://github.com/kazehayadev01/kurosaki-baileys/issues) · [📜 Changelog](CHANGELOG.md)
 
 </div>
+
+---
+
+## Memperbarui Versi WhatsApp Web
+
+Di-port dari elaina-baileys. Butuh akses internet ke `web.whatsapp.com`.
+
+```bash
+npm run wa:update            # laporan saja: ambil revisi hidup, bandingkan dengan WAProto
+npm run wa:update -- --apply # naikkan revisi yang dipaku (hanya jika kesimpulannya bump dan encoder lulus)
+```
+
+Revisi dipaku di dua tempat: `FALLBACK_VERSION` di `lib/Defaults/index.js` dan `baileysVersion` di `lib/Utils/generics.js`. Saat boot, versi live tetap diambil otomatis; nilai yang dipaku hanya cadangan.
+
+Kesimpulan laporan: `no-change`, `bump-only`, `bump-and-review`, `needs-work` (ada field protobuf yang belum ada di `WAProto`), `blocked` (encoder round-trip gagal).
+
+Perintah pendukung: `npm run wa:diff -- <lama> <baru>`, `npm run check:proto`, `npm run verify:proto`, `npm run fetch:bundle`.
+
+---
+
+## Sesi di Database (PostgreSQL, MySQL, MongoDB, Redis, NekoDB)
+
+Di-port dari elaina-baileys. Driver dipasang sendiri sesuai kebutuhan (peer dependency opsional): `pg`, `mysql2`, `mongodb`, `ioredis`, `@nekodb/client`.
+
+```js
+import { usePostgresAuthState, useMySQLAuthState, useMongoAuthState, useRedisAuthState, useNekoDBAuth } from "kurosaki-baileys";
+
+const { state, saveCreds, clearAuth, close } = await usePostgresAuthState({
+  connectionString: process.env.DATABASE_URL, // atau { pool } / { config }
+  session: "bot1",        // beberapa sesi dalam satu tabel
+  table: "baileys_auth",  // opsional
+});
+const sock = makeWASocket({ auth: state });
+sock.ev.on("creds.update", saveCreds);
+```
+
+`useMySQLAuthState`, `useMongoAuthState`, dan `useRedisAuthState` mengikuti pola yang sama (lihat opsi di `lib/Utils/*.d.ts`). `useNekoDBAuth(db, collectionName = "baileys_kurosaki_auth")` memakai koleksi bernama itu. Store sendiri bisa dibuat lewat `makeAuthStateFromStore`.

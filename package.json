@@ -1,7 +1,7 @@
 {
   "name": "kurosaki-baileys",
   "type": "module",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Modded Baileys v7 with interactive message, album, newsletter, VoIP, RoseDB auth, multi-session and security guard support",
   "license": "MIT",
   "author": "Kaze (https://github.com/kazehayadev01)",
@@ -20,12 +20,18 @@
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
   "files": [
+    "WAProto/**/*",
     "lib/**/*",
-    "WAProto/**/*"
+    "script/**/*"
   ],
   "scripts": {
     "build": "node -e \"const{execSync:e}=require('child_process');try{e('npx tsc -P tsconfig.build.json',{stdio:'inherit'})}catch(x){};e('npx tsc-esm-fix --tsconfig=tsconfig.build.json --ext=.js',{stdio:'inherit'})\"",
-    "test": "node --test"
+    "test": "node --test",
+    "wa:update": "node ./script/waupdate.js",
+    "wa:diff": "node ./script/diffbundle.js",
+    "check:proto": "node ./script/checkproto.js",
+    "verify:proto": "node ./script/verifyproto.js",
+    "fetch:bundle": "node ./script/fetchbundle.js"
   },
   "keywords": [
     "baileys",
@@ -78,7 +84,12 @@
     "audio-decode": "^2.1.3",
     "jimp": "^1.6.0",
     "link-preview-js": "^3.0.0",
-    "sharp": "*"
+    "sharp": "*",
+    "pg": "^8.0.0",
+    "mysql2": "^3.0.0",
+    "mongodb": "^6.0.0",
+    "ioredis": "^5.0.0",
+    "@nekodb/client": "*"
   },
   "peerDependenciesMeta": {
     "@roamhq/wrtc": {
@@ -91,6 +102,21 @@
       "optional": true
     },
     "link-preview-js": {
+      "optional": true
+    },
+    "pg": {
+      "optional": true
+    },
+    "mysql2": {
+      "optional": true
+    },
+    "mongodb": {
+      "optional": true
+    },
+    "ioredis": {
+      "optional": true
+    },
+    "@nekodb/client": {
       "optional": true
     }
   },

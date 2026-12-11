@@ -16,12 +16,45 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · vers
 
 | Version | Highlights |
 | ------- | ---------- |
+| [1.0.7](#107) | `readRichMessage`, bot signature verifier, Meta AI section builders, signature-preserving `AIRich`, footer sections, embedded screens, HTML app helpers and typings, ported from elaina-baileys |
 | [1.0.6](#106) | VoIP engine replaced with a new one: playlist, video, screen share, group calls |
 | [1.0.5](#105) | Channel/newsletter management, quiz polls, Q&A and invite messages |
 | [1.0.4](#104) | WAProto updated to WhatsApp `2.3000.1057193885` |
 | [1.0.3](#103) | Fixes ported from `@itsliaaa/baileys` 0.5.x (AI sticker, media host, newsletter upload, ws close detail) |
 | [1.0.2](#102) | RoseDB auth, multi-session, security guards, Stealth Guard, helper & caller |
 | [1.0.0](#100) | Initial release, WAProto `2.3000.1056643362` |
+
+---
+
+## [1.0.7] - 2026-12-11
+
+Ported from `elaina-baileys` in several stages (rich reader, signature-preserving `AIRich`, footer/embedded screens, HTML app helpers, typings). Existing kurosaki builders and `AIRich.newLayout` are untouched.
+
+### Added
+- `lib/Modded/rich-reader.js`: `readRichMessage` (interactive, AI rich, Bloks and A2UI), `decodeAIRich`, `decodeBloksWidget`, `collectTypenames`, `readEmbeddedTabs`, `readEmbeddedSections`, `BLOKS_A2UI_TYPE`, `BLOKS_A2UI_REPLY_ACTION`.
+- `lib/Modded/bot-signature.js` (+ `.d.ts`): `verifyBotSignature`, `constructSignaturePayload`, `isParsableCertificateChain`, `loadBotSignatureRoot` and the Meta WA root certificate. Verification only.
+- `lib/Modded/metaai.js`: Meta AI rich response section builders (map, sports, video, planner, bloom card, multiple response, addon action, ...), `readSignedRichResponse`, `verifyRichResponseSignature`, `forwardRichResponse`, `AddonActionType`.
+- `AIRich#isSignaturePreserved`. `loadFrom()` remembers the raw unified-response bytes, the `verificationMetadata` and `botResponseId` when the loaded message carries a parseable certificate chain. `build()` re-sends those original bytes and proof only if the sections it would send are identical to the loaded ones; any change falls back to the normal rebuild. The result has `aiVerification: 'preserved' | 'placeholder'`.
+- `lib/Modded/extras.js`: `FooterActionType`, `footerActionSection`, `embeddedScreen`, `embeddedTab`, `embeddedTabbedContent`, `EMBEDDED_SCREEN_*` typenames and presentation enum, `AI_RICH_RESPONSE_KEYS`.
+- `AIRich#addFooterSection`, `clearFooterSections`, `addEmbeddedScreen`, `setResponseMeta`, `setBotMetadata`. `build()` writes `footer_sections`, `embedded_screens` and the response meta only when set.
+- `lib/Utils/html-app.js`: `checkHtmlApp` (lint for the WebView: remote subresources, HTTP calls, storage APIs, unguarded timers, missing height, byte budget), `wireBytes`, `HTML_APP_BYTE_BUDGET`, `HTML_APP_BYTE_LIMIT`, `HTML_APP_MESSAGE_CEILING`.
+- `lib/Modded/html-app.js`: `htmlSection`, `sendHtmlApp` (`guard: true | 'warn' | false`, `height` or `autoHeight`, `scrollButtons`), `sendHtmlDocument`, `prepareFileArtifact`, `sendHtmlArtifact`, `fileSection`, `fileLinkSection`, `botMediaMetadata`, `botSourcesMetadata`, `SourceProvider`, `htmlMedia`, `dataUri`, `lockHeight`, `autoHeight`, `scrollControls`, `HTML_APP_BRIDGE`, `HTML_MIME_TYPE`, `AI_RICH_HTML_PRIMITIVE(_CLASS)`.
+- `.d.ts` for `lib/Modded/{rich-reader,extras,html-app,metaai}.js` and `lib/Utils/html-app.js`, wired into `lib/index.d.ts` and `lib/Utils/index.d.ts` (`bot-signature.d.ts` is now exported there too).
+- Tests in `test/metaai-richreader.test.js`.
+
+### Changed
+- `AIRich#loadFrom` also loads `footer_sections` and `embedded_screens`, so a rebuilt message no longer drops them.
+- The signature-preservation check compares sections, footer sections, embedded screens and response meta; changing any of them rebuilds the payload.
+
+### Fixed
+- `loadFrom()` accepts `unifiedResponse.data` as `Buffer`/`Uint8Array` (decoded proto), not only base64 strings.
+
+### Notes
+- `multipleResponseSection` writes its array under `responses` (elaina's layout field); kurosaki's `newLayout` would use `primitives`, so the remap lives inside `metaai.js`.
+- `sendHtmlApp` / `sendHtmlArtifact` default to `bypassDownload: false` (elaina's default), unlike `AIRich#send` which defaults to `true`.
+- Default behaviour for builders created from scratch is unchanged, including the placeholder `generateVerificationMetadata()`. Preserved proofs are only copied from a received message; nothing is signed or forged here.
+- Not ported: `AIRich.normalizeSection` / `SECTION_TYPENAME` statics and the `AI_RICH_NODES` list. `AIRich` / `message_builder.js` has no typings in kurosaki (predates this release).
+- Typings were checked against the JS export lists but not compiled with `tsc` here. Run `npm run build` once.
 
 ---
 
