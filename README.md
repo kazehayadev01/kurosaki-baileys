@@ -33,6 +33,7 @@ This is a **distribution/build repo**: it ships the compiled runtime in `lib/` a
 
 | Version | Highlights |
 | ------- | ---------- |
+| **1.0.8** | `sock.calls` (CallManager): VoIP engine `whatsapp-rust` (WASM) dari baileys-main, berdampingan dengan `sock.voip`. Call link, roster panggilan grup, hand raise, reaction, event missed call, terima audio/video, Opus → [details](#voip-callmanager-sockcalls-port-dari-baileys-main) |
 | **1.0.7** | `readRichMessage`, bot signature verifier and Meta AI section builders ported from elaina-baileys; footer sections, embedded screens and HTML app helpers included |
 | **1.0.6** | New VoIP engine: playlist audio, video calls, screen share, group calls (`callGroup`, `joinGroupCall`), `acceptCall`; API stays backward compatible |
 | **1.0.5** | Channel/newsletter management, quiz polls, Q&A and invite messages |
@@ -863,6 +864,72 @@ sock.ev.on("call", async ([call]) => {
   // call.reason / call.durationSec terisi saat status terminate
 });
 ```
+
+---
+
+### VoIP CallManager (`sock.calls`, port dari baileys-main)
+
+Engine kedua yang berdampingan dengan `sock.voip`: `whatsapp-rust` yang dikompilasi ke WebAssembly (asal `baileys-voip` 0.1.1 oleh WhiskeySockets, MIT, lewat baileys-main). Kode ada di `lib/CallManager/`. API-nya meniru `@discordjs/voice`: panggilan adalah koneksi, audio/video masuk lewat player dan resource.
+
+> **Pilih salah satu per socket:** pakai `sock.voip` **atau** `sock.calls`. Keduanya mendengarkan stanza `call` dan mengirim ack, jadi dipakai bersamaan bisa bentrok.
+
+Kebutuhan: `npm i node-datachannel` (relay media). FFmpeg di `PATH` (atau `FFMPEG_PATH`) untuk selain PCM mentah, dan FFmpeg dengan libx264 untuk video.
+
+```js
+import { createCallManager, createAudioPlayer, createAudioResource, entersState, CallStatus } from "kurosaki-baileys";
+
+const calls = sock.calls;               // atau createCallManager(sock)
+const player = createAudioPlayer();
+
+// Terima panggilan masuk (jangan lupa try/catch: listener tidak di-await)
+calls.on("incoming", async (offer) => {
+  let call;
+  try {
+    call = await offer.accept();        // offer.reject() untuk menolak
+    await entersState(call, CallStatus.Active, 30_000);
+  } catch (e) { await call?.hangup(); return; }
+  call.subscribe(player);
+  player.play(createAudioResource("./welcome.mp3"));
+  call.receiver.subscribe(call.peer).pipe(tujuanWritable); // s16le, mono, 16 kHz
+});
+
+// Telepon keluar
+const call = await calls.place("6281234567890@s.whatsapp.net", { video: false });
+await entersState(call, CallStatus.Active, 45_000);
+call.subscribe(player);
+call.hangup();
+```
+
+**Panggilan grup**
+
+```js
+const g = await calls.placeGroupCall("1203630xxxxxxxx@g.us");                   // dering semua anggota
+const adhoc = await calls.placeGroupCall(["111@lid", "222@lid"], { video: true });
+g.on("participantJoin", (p) => {}); g.on("participantLeave", (p) => {});
+g.invite(jid); g.ring(jid); g.raiseHand(); g.react("👍"); g.startScreenShare();
+
+// Fallback: kalau server menolak dengan error 427, dibuat link panggilan dan dikirim ke grup
+await calls.placeGroupCall(groupJid, { linkFallback: true });
+```
+
+**Link panggilan**
+
+```js
+const link = await calls.createCallLink("video");         // { token, media, url }
+const info = await calls.previewCallLink(link.url);
+const joined = await calls.joinCallLink(link.url, { video: true });
+// admin (waiting room): call.on("waitingRoom", ...), call.admit(jid), call.deny(jid), call.setApprovalRequired(true)
+```
+
+**Video** (H.264 Constrained Baseline): `createVideoPlayer()` + `createVideoResource("./clip.mp4", { width: 640, height: 360, fps: 15 })`, rekam video lawan bicara dengan `call.receiver.video(jid).pipe(createVideoFileWriter("out.mp4"))`. Telepon suara bisa dinaikkan ke video: `call.startVideo()` dan `call.acceptVideo()`.
+
+**Event manager:** `incoming`, `missed` (`remote`/`offline`), `endedElsewhere` (dijawab/ditolak di perangkat lain), `groupCallNotice`. Info lain: `call.stats()`, `calls.active`, `calls.ringing`, `call.setMuted(bool)`.
+
+Format PCM di batas paket: s16le, mono, 16 kHz, frame 60 ms (`SAMPLE_RATE`, `FRAME_SAMPLES`, `FRAME_MS`). Codec: MLow bawaan WhatsApp, plus decode/encode Opus (opus1) untuk klien yang mengirim Opus. Video hanya H.264 (AV1 tidak didukung), dan screen share hanya menandai video sebagai layar, tidak menangkap layar.
+
+Penyesuaian untuk kurosaki: `lib/CallManager/compat.js` membuat facade socket yang menambah `getStatus`, `serverProps`, dan `issuePrivacyTokens` (socket asli tidak diubah). Helper tc-token gaya rc14 ada lokal di `dist/tc-utils.js`, jadi `lib/Utils/tc-token-utils.js` tidak disentuh. Atribusi dan lisensi: `lib/CallManager/NOTICE.md`, `LICENSE`, `DESIGN.md`.
+
+> Status: lolos tes dengan socket palsu (`node --test test/callmanager.test.js`), belum diuji ke telepon sungguhan. README upstream menyebut paketnya masih baru dan mungkin ada bagian yang kasar, jadi coba dulu di nomor cadangan.
 
 ---
 

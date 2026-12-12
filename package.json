@@ -1,7 +1,7 @@
 {
   "name": "kurosaki-baileys",
   "type": "module",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Modded Baileys v7 with interactive message, album, newsletter, VoIP, RoseDB auth, multi-session and security guard support",
   "license": "MIT",
   "author": "Kaze (https://github.com/kazehayadev01)",
@@ -47,7 +47,9 @@
     "voice-call",
     "rosedb",
     "multi-session",
-    "stealth-guard"
+    "stealth-guard",
+    "call-links",
+    "group-call"
   ],
   "dependencies": {
     "@adiwajshing/keyed-db": "^0.2.4",
@@ -89,7 +91,8 @@
     "mysql2": "^3.0.0",
     "mongodb": "^6.0.0",
     "ioredis": "^5.0.0",
-    "@nekodb/client": "*"
+    "@nekodb/client": "*",
+    "node-datachannel": ">=0.33.6"
   },
   "peerDependenciesMeta": {
     "@roamhq/wrtc": {
@@ -117,6 +120,9 @@
       "optional": true
     },
     "@nekodb/client": {
+      "optional": true
+    },
+    "node-datachannel": {
       "optional": true
     }
   },

@@ -1,6 +1,8 @@
 import type { UserFacingSocketConfig } from "../Types/index.js";
 export { Dugong } from "./dugong.js";
 declare const makeWASocket: (config: UserFacingSocketConfig) => {
+  /** CallManager (whatsapp-rust/WASM, port dari baileys-main). Dibuat malas saat pertama diakses. Jangan dipakai bersamaan dengan sock.voip. */
+  readonly calls: import("../CallManager/index.js").CallManager;
   /** Kirim status saluran (teks, gambar, video, gif, audio). Bot harus admin saluran yang punya fitur status. */
   sendNewsletterStatus: (jid: string, content: any, options?: import("../Utils/newsletter-status.js").NewsletterStatusOptions) => Promise<import("../Utils/newsletter-status.js").NewsletterStatusSendResult>;
   /** Reaksi ke status saluran; reaction kosong/undefined = hapus reaksi. */

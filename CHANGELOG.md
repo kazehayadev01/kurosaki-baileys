@@ -16,6 +16,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · vers
 
 | Version | Highlights |
 | ------- | ---------- |
+| [1.0.8](#108) | `sock.calls` (CallManager): engine VoIP `whatsapp-rust` (WASM) dari baileys-main, call link, roster grup, hand raise, reaction, missed-call event, terima audio/video |
 | [1.0.7](#107) | `readRichMessage`, bot signature verifier, Meta AI section builders, signature-preserving `AIRich`, footer sections, embedded screens, HTML app helpers and typings, ported from elaina-baileys |
 | [1.0.6](#106) | VoIP engine replaced with a new one: playlist, video, screen share, group calls |
 | [1.0.5](#105) | Channel/newsletter management, quiz polls, Q&A and invite messages |
@@ -23,6 +24,23 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · vers
 | [1.0.3](#103) | Fixes ported from `@itsliaaa/baileys` 0.5.x (AI sticker, media host, newsletter upload, ws close detail) |
 | [1.0.2](#102) | RoseDB auth, multi-session, security guards, Stealth Guard, helper & caller |
 | [1.0.0](#100) | Initial release, WAProto `2.3000.1056643362` |
+
+---
+
+## [1.0.8] - 2026-12-12
+
+Port CallManager dari `baileys-main`. Engine lama `sock.voip` tidak diubah dan tetap berjalan.
+
+### Added
+- `lib/CallManager/`: engine VoIP `whatsapp-rust` (WASM, asal `baileys-voip` 0.1.1). Diakses lewat `sock.calls` atau `createCallManager(sock)`.
+- Panggilan 1:1 dan grup: `place`, `placeGroupCall` (termasuk `linkFallback`), `createCallLink`, `previewCallLink`, `joinCallLink`.
+- Event manager: `incoming`, `missed`, `endedElsewhere`, `groupCallNotice`. Info tambahan: `call.stats()`, `calls.active`, `calls.ringing`, `call.setMuted(bool)`.
+- Roster panggilan grup, hand raise, reaction, terima audio/video dan Opus.
+- `lib/CallManager/compat.js`: facade socket yang menambah `getStatus`, `serverProps`, dan `issuePrivacyTokens` tanpa mengubah socket asli.
+- Atribusi dan lisensi di `lib/CallManager/NOTICE.md`.
+
+### Notes
+- Pakai salah satu per socket: `sock.voip` **atau** `sock.calls`. Keduanya mendengarkan stanza `call` dan mengirim ack, jadi dipakai bersamaan bisa bentrok.
 
 ---
 

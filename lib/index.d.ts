@@ -16,6 +16,8 @@ export { makeInMemoryStore } from './Store/index.js';
 export * as signalConvert from './Signal/convert.js';
 export { VoipClient, ActiveCall, CallState, AudioFeeder, VideoFeeder, VIDEO_FORMAT_I420, makeVoipClient } from './VoIP/index.js';
 export type { VoipClientConfig, CallOptions, GroupCallOptions, JoinGroupCallInvite, AudioInputSource } from './VoIP/index.js';
+export { createCallManager, CallManager, CallStatus, IncomingCall } from './CallManager/index.js';
+export * as Calls from './CallManager/index.js';
 export { makeMcpServer } from './Mcp/index.js';
 export type { McpServer, McpServerOptions, McpHttpOptions } from './Mcp/index.js';
 export type WASocket = ReturnType<typeof makeWASocket>;
